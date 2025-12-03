@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionnaire des 8 Habitudes Japonaises - Évaluez votre harmonie intérieure</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Zen+Kaku+Gothic+New:wght@300;400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-red: #C73E1D;
+            --deep-black: #0A0A0A;
+            --soft-white: #FAF9F6;
+            --gold-accent: #D4AF37;
+            --gray-light: #E8E6E1;
+            --gray-medium: #6B6B6B;
+            --sage-green: #7D8471;
+            --fade-duration: 0.8s;
+        }
+
+        body {
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            background: linear-gradient(135deg, var(--soft-white) 0%, #F5F2ED 100%);
+            color: var(--deep-black);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(0,0,0,0.01) 50px,
+                    rgba(0,0,0,0.01) 51px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(0,0,0,0.01) 50px,
+                    rgba(0,0,0,0.01) 51px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeInDown var(--fade-duration) ease forwards;
+        }
+
+        @keyframes fadeInDown {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+
+        h1 {
+            font-family: 'Noto Serif', serif;
+            font-size: 2.8em;
+            font-weight: 700;
+            color: var(--deep-black);
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            position: relative;
+        }
+
+        h1::after {
+            content: '八つの習慣';
+            display: block;
+            font-size: 0.3em;
+            color: var(--primary-red);
+            margin-top: 10px;
+            letter-spacing: 4px;
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            font-weight: 300;
+        }
+
+        .subtitle {
+            color: var(--gray-medium);
+            font-size: 1.1em;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 3px;
+            background: var(--gray-light);
+            border-radius: 2px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-red) 0%, var(--gold-accent) 100%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100px);
+            }
+            100% {
+                transform: translateX(100px);
+            }
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-red);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .question-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .question-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+        }
+
+        .question-header {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .habit-badge {
+            background: var(--primary-red);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .question-text {
+            font-size: 1.15em;
+            color: var(--deep-black);
+            margin-bottom: 20px;
+            font-weight: 400;
+            line-height: 1.7;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--gray-light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--primary-red);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease;
+            opacity: 0.1;
+        }
+
+        .option:hover {
+            background: var(--sage-green);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .option:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        .option input[type="radio"]:checked + label {
+            background: var(--primary-red);
+            color: white;
+        }
+
+        .option label {
+            cursor: pointer;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 20px;
+        }
+
+        button {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+        }
+
+        button:active::before {
+            width: 200px;
+            height: 200px;
+        }
+
+        .btn-primary {
+            background: var(--primary-red);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #A63217;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(199,62,29,0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--deep-black);
+            border: 2px solid var(--gray-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--gold-accent), var(--primary-red));
+            color: white;
+            width: 100%;
+            font-size: 1.1em;
+            padding: 16px;
+        }
+
+        .btn-submit:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(212,175,55,0.4);
+        }
+
+        #results {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .results-header {
+            margin-bottom: 40px;
+        }
+
+        .results-header h2 {
+            font-family: 'Noto Serif', serif;
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            color: var(--deep-black);
+        }
+
+        .chart-container {
+            max-width: 500px;
+            margin: 0 auto 50px;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            position: relative;
+        }
+
+        .chart-container::before {
+            content: '円';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+            color: var(--primary-red);
+            opacity: 0.1;
+        }
+
+        .insights {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .insights h3 {
+            font-family: 'Noto Serif', serif;
+            font-size: 1.6em;
+            margin-bottom: 25px;
+            color: var(--deep-black);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .insights h3::before {
+            content: '✨';
+            font-size: 1.2em;
+        }
+
+        .insight-category {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, transparent, rgba(199,62,29,0.03));
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-red);
+        }
+
+        .insight-category h4 {
+            font-size: 1.2em;
+            margin-bottom: 12px;
+            color: var(--primary-red);
+            font-weight: 500;
+        }
+
+        .insight-category p {
+            color: var(--gray-medium);
+            line-height: 1.8;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+
+        .score-excellent {
+            background: linear-gradient(135deg, var(--gold-accent), #E5C445);
+            color: white;
+        }
+
+        .score-good {
+            background: var(--sage-green);
+            color: white;
+        }
+
+        .score-growing {
+            background: var(--gray-light);
+            color: var(--deep-black);
+        }
+
+        .reset-btn {
+            margin-top: 40px;
+            background: white;
+            color: var(--primary-red);
+            border: 2px solid var(--primary-red);
+        }
+
+        .reset-btn:hover {
+            background: var(--primary-red);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .question-card {
+                padding: 25px;
+            }
+            
+            .chart-container {
+                padding: 20px;
+            }
+        }
+
+        .floating-symbol {
+            position: fixed;
+            font-size: 2em;
+            color: var(--primary-red);
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        .symbol-1 {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .symbol-2 {
+            top: 20%;
+            right: 15%;
+            animation-delay: 5s;
+        }
+
+        .symbol-3 {
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 10s;
+        }
+
+        .symbol-4 {
+            bottom: 30%;
+            right: 10%;
+            animation-delay: 15s;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-symbol symbol-1">改</div>
+    <div class="floating-symbol symbol-2">善</div>
+    <div class="floating-symbol symbol-3">生</div>
+    <div class="floating-symbol symbol-4">和</div>
+
+    <div class="container">
+        <header class="header">
+            <h1>Les 8 Habitudes Japonaises</h1>
+            <p class="subtitle">Découvrez votre niveau d'harmonie intérieure à travers les principes millénaires japonais qui transforment des vies.</p>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+
+        <div id="questionnaire">
+            <!-- Les sections de questions seront générées dynamiquement -->
+        </div>
+
+        <div id="results" style="display: none;">
+            <div class="results-header">
+                <h2>Votre Profil d'Harmonie</h2>
+                <p class="subtitle">Votre voyage vers la sagesse japonaise commence ici</p>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="radarChart"></canvas>
+            </div>
+            
+            <div class="insights" id="insights">
+                <!-- Les conseils personnalisés seront insérés ici -->
+            </div>
+            
+            <button onclick="resetQuiz()" class="reset-btn">Recommencer le questionnaire</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Kaizen (Amélioration Continue)
+            {
+                habit: "Kaizen",
+                question: "Quand vous voulez changer quelque chose dans votre vie, comment procédez-vous ?",
+                options: [
+                    "Je fais de grands changements radicaux d'un coup",
+                    "J'essaie de changer progressivement mais j'abandonne souvent",
+                    "Je fais de petits changements réguliers que je maintiens",
+                    "Je préfère faire de petits ajustements quotidiens presque imperceptibles"
+                ]
+            },
+            {
+                habit: "Kaizen",
+                question: "Comment gérez-vous vos objectifs personnels ?",
+                options: [
+                    "Je vise toujours très haut et je suis souvent déçu",
+                    "J'ai des objectifs mais je les oublie rapidement",
+                    "Je me fixe des objectifs atteignables par étapes",
+                    "Je cherche à m'améliorer de 1% chaque jour sans pression"
+                ]
+            },
+            {
+                habit: "Kaizen",
+                question: "Face à une nouvelle habitude à adopter, quelle est votre approche ?",
+                options: [
+                    "Je m'engage à fond dès le premier jour",
+                    "Je commence fort puis je ralentis",
+                    "Je commence modérément et j'augmente progressivement",
+                    "Je commence par le minimum absolu (1 minute, 1 page, 1 répétition)"
+                ]
+            },
+            
+            // Ikigai (Raison d'Être)
+            {
+                habit: "Ikigai",
+                question: "Avez-vous une raison claire de vous lever le matin ?",
+                options: [
+                    "Non, je me lève par obligation",
+                    "Parfois, selon les jours",
+                    "Oui, j'ai des projets qui me motivent",
+                    "Oui, j'ai trouvé ce qui donne du sens profond à ma vie"
+                ]
+            },
+            {
+                habit: "Ikigai",
+                question: "Comment alignez-vous votre travail avec vos passions ?",
+                options: [
+                    "Mon travail est juste un moyen de gagner ma vie",
+                    "J'essaie de trouver du plaisir dans certains aspects",
+                    "Mon travail correspond en partie à ce que j'aime",
+                    "J'ai trouvé l'intersection entre passion, talent, besoin du monde et rémunération"
+                ]
+            },
+            {
+                habit: "Ikigai",
+                question: "Connaissez-vous votre contribution unique au monde ?",
+                options: [
+                    "Je n'y ai jamais vraiment réfléchi",
+                    "J'ai quelques idées vagues",
+                    "Je sais ce que je peux apporter",
+                    "J'ai une vision claire de ma mission personnelle"
+                ]
+            },
+            
+            // Hara Hachi Bu (Manger à 80%)
+            {
+                habit: "Hara Hachi Bu",
+                question: "Comment gérez-vous vos portions lors des repas ?",
+                options: [
+                    "Je mange jusqu'à être complètement rassasié",
+                    "Je finis toujours mon assiette par habitude",
+                    "J'essaie de m'arrêter quand je n'ai plus faim",
+                    "Je m'arrête consciemment à 80% de satiété"
+                ]
+            },
+            {
+                habit: "Hara Hachi Bu",
+                question: "Êtes-vous attentif à vos sensations pendant que vous mangez ?",
+                options: [
+                    "Je mange souvent en faisant autre chose",
+                    "Rarement, je mange vite",
+                    "Parfois je fais attention",
+                    "Je pratique la pleine conscience à chaque repas"
+                ]
+            },
+            {
+                habit: "Hara Hachi Bu",
+                question: "Comment réagissez-vous face à la nourriture disponible ?",
+                options: [
+                    "Je mange tout ce qui est disponible",
+                    "J'ai du mal à résister si c'est devant moi",
+                    "Je peux m'arrêter mais c'est difficile",
+                    "J'écoute mon corps plutôt que mes yeux"
+                ]
+            },
+            
+            // Shinrin-yoku (Bain de Forêt)
+            {
+                habit: "Shinrin-yoku",
+                question: "À quelle fréquence passez-vous du temps dans la nature ?",
+                options: [
+                    "Très rarement, je reste en intérieur",
+                    "Quelques fois par mois",
+                    "Une fois par semaine environ",
+                    "Plusieurs fois par semaine, c'est essentiel pour moi"
+                ]
+            },
+            {
+                habit: "Shinrin-yoku",
+                question: "Quand vous êtes dans la nature, comment vivez-vous l'expérience ?",
+                options: [
+                    "Je suis sur mon téléphone ou je pense à autre chose",
+                    "Je marche rapidement pour faire de l'exercice",
+                    "J'essaie de profiter du moment",
+                    "Je suis pleinement présent, j'observe et je ressens"
+                ]
+            },
+            {
+                habit: "Shinrin-yoku",
+                question: "Ressentez-vous les bienfaits de la nature sur votre bien-être ?",
+                options: [
+                    "Je n'ai pas remarqué de différence",
+                    "Peut-être un peu plus détendu",
+                    "Oui, cela m'aide à me ressourcer",
+                    "C'est ma médecine, cela transforme mon état mental"
+                ]
+            },
+            
+            // Wabi-sabi (Beauté de l'Imperfection)
+            {
+                habit: "Wabi-sabi",
+                question: "Comment percevez-vous les imperfections dans votre vie ?",
+                options: [
+                    "Elles me dérangent profondément",
+                    "J'essaie de les cacher ou corriger",
+                    "Je les accepte mais à contrecœur",
+                    "Je vois la beauté dans l'imperfection"
+                ]
+            },
+            {
+                habit: "Wabi-sabi",
+                question: "Quelle est votre relation avec le vieillissement et l'usure ?",
+                options: [
+                    "Je veux que tout reste neuf et parfait",
+                    "Je remplace rapidement ce qui vieillit",
+                    "J'accepte le vieillissement naturel",
+                    "J'apprécie la patine du temps et l'histoire des objets"
+                ]
+            },
+            {
+                habit: "Wabi-sabi",
+                question: "Comment gérez-vous vos propres défauts ?",
+                options: [
+                    "Je suis très critique envers moi-même",
+                    "J'essaie constamment de me perfectionner",
+                    "J'accepte certains défauts",
+                    "Mes imperfections font partie de mon authenticité"
+                ]
+            },
+            
+            // Gaman (Endurance avec Dignité)
+            {
+                habit: "Gaman",
+                question: "Face aux difficultés, quelle est votre attitude ?",
+                options: [
+                    "Je me plains souvent et cherche de la sympathie",
+                    "Je partage mes problèmes avec tout le monde",
+                    "J'en parle à quelques proches",
+                    "J'endure avec dignité sans m'apitoyer"
+                ]
+            },
+            {
+                habit: "Gaman",
+                question: "Comment gérez-vous les moments inconfortables ?",
+                options: [
+                    "Je cherche à fuir immédiatement",
+                    "Je supporte difficilement",
+                    "Je peux tolérer si nécessaire",
+                    "J'accepte l'inconfort comme partie de la vie"
+                ]
+            },
+            {
+                habit: "Gaman",
+                question: "Quelle est votre réaction face à l'adversité prolongée ?",
+                options: [
+                    "Je m'effondre rapidement",
+                    "Je tiens un moment puis je craque",
+                    "Je persévère avec effort",
+                    "Je maintiens ma force intérieure sans faillir"
+                ]
+            },
+            
+            // Omoiyari (Considération Compatissante)
+            {
+                habit: "Omoiyari",
+                question: "Pensez-vous à l'impact de vos actions sur les autres ?",
+                options: [
+                    "Rarement, je pense d'abord à moi",
+                    "Parfois, quand on me le rappelle",
+                    "Souvent, j'essaie d'être attentif",
+                    "Toujours, j'anticipe les besoins des autres"
+                ]
+            },
+            {
+                habit: "Omoiyari",
+                question: "Comment vous comportez-vous dans les espaces publics ?",
+                options: [
+                    "Je ne fais pas vraiment attention",
+                    "Je respecte les règles de base",
+                    "Je fais attention à ne pas déranger",
+                    "Je cherche activement à rendre l'espace agréable pour tous"
+                ]
+            },
+            {
+                habit: "Omoiyari",
+                question: "Anticipez-vous les besoins des autres avant qu'ils demandent ?",
+                options: [
+                    "Non, chacun doit s'occuper de soi",
+                    "Parfois pour mes proches",
+                    "J'essaie d'être attentif aux besoins",
+                    "C'est naturel pour moi de penser aux autres d'abord"
+                ]
+            },
+            
+            // Kintsugi (Réparer avec de l'Or)
+            {
+                habit: "Kintsugi",
+                question: "Comment percevez-vous vos échecs passés ?",
+                options: [
+                    "Comme des taches que je préfère oublier",
+                    "Comme des erreurs regrettables",
+                    "Comme des expériences d'apprentissage",
+                    "Comme des parties précieuses de mon histoire"
+                ]
+            },
+            {
+                habit: "Kintsugi",
+                question: "Que faites-vous de vos cicatrices émotionnelles ?",
+                options: [
+                    "Je les cache à tout prix",
+                    "J'essaie de les minimiser",
+                    "Je les accepte comme partie de moi",
+                    "Je les honore car elles m'ont rendu plus fort"
+                ]
+            },
+            {
+                habit: "Kintsugi",
+                question: "Comment vous reconstruisez-vous après une épreuve ?",
+                options: [
+                    "Je reste brisé longtemps",
+                    "Je me répare mais reste fragile",
+                    "Je me reconstruis progressivement",
+                    "Je deviens plus beau et fort qu'avant"
+                ]
+            }
+        ];
+
+        let currentSection = 0;
+        const sectionsPerPage = 3;
+        const totalSections = Math.ceil(questions.length / sectionsPerPage);
+        let answers = {};
+
+        function initializeQuiz() {
+            const questionnaire = document.getElementById('questionnaire');
+            
+            for (let s = 0; s < totalSections; s++) {
+                let sectionHTML = `<div class="section ${s === 0 ? 'active' : ''}" id="section${s}">`;
+                
+                const startIdx = s * sectionsPerPage;
+                const endIdx = Math.min(startIdx + sectionsPerPage, questions.length);
+                
+                for (let i = startIdx; i < endIdx; i++) {
+                    const q = questions[i];
+                    sectionHTML += `
+                        <div class="question-card">
+                            <div class="question-header">
+                                <span class="habit-badge">${q.habit}</span>
+                            </div>
+                            <p class="question-text">${q.question}</p>
+                            <div class="options">
+                                ${q.options.map((opt, idx) => `
+                                    <div class="option">
+                                        <input type="radio" id="q${i}_opt${idx}" name="question${i}" value="${idx}">
+                                        <label for="q${i}_opt${idx}">${opt}</label>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                sectionHTML += `
+                    <div class="nav-buttons">
+                        ${s > 0 ? '<button class="btn-secondary" onclick="previousSection()">Précédent</button>' : '<div></div>'}
+                        ${s < totalSections - 1 ? 
+                            '<button class="btn-primary" onclick="nextSection()">Suivant</button>' : 
+                            '<button class="btn-submit" onclick="calculateResults()">Voir mes résultats</button>'}
+                    </div>
+                </div>`;
+                
+                questionnaire.innerHTML += sectionHTML;
+            }
+            
+            // Ajouter les event listeners pour sauvegarder les réponses
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.addEventListener('change', function() {
+                    const questionNum = this.name.replace('question', '');
+                    answers[questionNum] = parseInt(this.value);
+                    updateProgress();
+                });
+            });
+        }
+
+        function updateProgress() {
+            const totalQuestions = questions.length;
+            const answeredQuestions = Object.keys(answers).length;
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showSection(index) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`section${index}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections - 1) {
+                currentSection++;
+                showSection(currentSection);
+            }
+        }
+
+        function previousSection() {
+            if (currentSection > 0) {
+                currentSection--;
+                showSection(currentSection);
+            }
+        }
+
+        function calculateResults() {
+            // Vérifier que toutes les questions ont été répondues
+            if (Object.keys(answers).length < questions.length) {
+                alert('Veuillez répondre à toutes les questions avant de continuer.');
+                return;
+            }
+
+            // Calculer les scores pour chaque habitude
+            const habits = ['Kaizen', 'Ikigai', 'Hara Hachi Bu', 'Shinrin-yoku', 'Wabi-sabi', 'Gaman', 'Omoiyari', 'Kintsugi'];
+            const scores = {};
+            
+            habits.forEach(habit => {
+                const habitQuestions = questions
+                    .map((q, idx) => ({ ...q, idx }))
+                    .filter(q => q.habit === habit);
+                
+                let totalScore = 0;
+                habitQuestions.forEach(q => {
+                    totalScore += answers[q.idx] || 0;
+                });
+                
+                // Convertir en pourcentage (max 9 points pour 3 questions)
+                scores[habit] = Math.round((totalScore / 9) * 100);
+            });
+
+            displayResults(scores);
+        }
+
+        function displayResults(scores) {
+            document.getElementById('questionnaire').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            // Créer le graphique radar
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: Object.keys(scores),
+                    datasets: [{
+                        label: 'Votre profil',
+                        data: Object.values(scores),
+                        backgroundColor: 'rgba(199, 62, 29, 0.2)',
+                        borderColor: 'rgba(199, 62, 29, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(199, 62, 29, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Générer les conseils personnalisés
+            generateInsights(scores);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateInsights(scores) {
+            const insights = document.getElementById('insights');
+            let html = '<h3>Vos Conseils Personnalisés</h3>';
+
+            // Identifier les forces et les axes d'amélioration
+            const sortedHabits = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            const strengths = sortedHabits.slice(0, 3);
+            const growth = sortedHabits.slice(-3);
+
+            html += '<div class="insight-category">';
+            html += '<h4>🌟 Vos Forces Remarquables</h4>';
+            html += '<p>';
+            
+            strengths.forEach(([habit, score]) => {
+                let badge = score >= 75 ? 'score-excellent' : score >= 50 ? 'score-good' : 'score-growing';
+                html += `<strong>${habit}</strong> <span class="score-badge ${badge}">${score}%</span><br>`;
+                html += getStrengthMessage(habit, score) + '<br><br>';
+            });
+            
+            html += '</p></div>';
+
+            html += '<div class="insight-category">';
+            html += '<h4>🌱 Vos Opportunités de Croissance</h4>';
+            html += '<p>';
+            
+            growth.forEach(([habit, score]) => {
+                html += `<strong>${habit}</strong> <span class="score-badge score-growing">${score}%</span><br>`;
+                html += getGrowthMessage(habit, score) + '<br><br>';
+            });
+            
+            html += '</p></div>';
+
+            html += '<div class="insight-category">';
+            html += '<h4>💫 Votre Chemin Personnel</h4>';
+            html += '<p>' + getOverallMessage(scores) + '</p>';
+            html += '</div>';
+
+            insights.innerHTML = html;
+        }
+
+        function getStrengthMessage(habit, score) {
+            const messages = {
+                'Kaizen': "Votre approche progressive du changement est admirable ! Vous comprenez que les petits pas mènent aux grandes transformations. Continuez à cultiver cette patience et cette constance qui vous caractérisent.",
+                'Ikigai': "Vous avez une connexion profonde avec votre raison d'être ! Cette clarté intérieure est un trésor précieux qui guide vos choix et illumine votre chemin. Votre vie a du sens et cela se ressent.",
+                'Hara Hachi Bu': "Votre conscience alimentaire est remarquable ! Vous écoutez votre corps avec sagesse et respect. Cette modération naturelle est un pilier de votre bien-être à long terme.",
+                'Shinrin-yoku': "Votre connexion avec la nature est une source de force ! Vous savez puiser dans cette énergie vitale pour vous ressourcer. Cette pratique enrichit profondément votre équilibre intérieur.",
+                'Wabi-sabi': "Votre capacité à embrasser l'imperfection est libératrice ! Vous voyez la beauté là où d'autres voient des défauts. Cette philosophie vous apporte une paix profonde et authentique.",
+                'Gaman': "Votre force intérieure est impressionnante ! Vous traversez les tempêtes avec une dignité qui force le respect. Cette résilience silencieuse est votre superpouvoir.",
+                'Omoiyari': "Votre considération pour les autres est touchante ! Vous créez de l'harmonie autour de vous par votre attention bienveillante. Le monde a besoin de plus de personnes comme vous.",
+                'Kintsugi': "Votre capacité à vous reconstruire est inspirante ! Vous transformez vos cicatrices en or, vos épreuves en sagesse. Vous êtes un exemple vivant de résilience créative."
+            };
+            return messages[habit] || "Vous excellez dans cette pratique !";
+        }
+
+        function getGrowthMessage(habit, score) {
+            const messages = {
+                'Kaizen': "Commencez par un changement minuscule aujourd'hui : une page de lecture, une minute de méditation, un verre d'eau en plus. La magie réside dans la régularité, pas dans l'intensité.",
+                'Ikigai': "Prenez 10 minutes ce soir pour réfléchir : qu'est-ce qui vous fait vraiment vibrer ? Notez trois activités où le temps s'arrête pour vous. Votre mission personnelle s'y cache peut-être.",
+                'Hara Hachi Bu': "Au prochain repas, pausez à mi-chemin. Posez vos couverts, respirez, et demandez-vous : 'Ai-je encore vraiment faim ?' Cette simple pause peut transformer votre relation à la nourriture.",
+                'Shinrin-yoku': "Cette semaine, offrez-vous 15 minutes près d'un arbre, sans téléphone. Observez les feuilles, écoutez les sons, respirez profondément. La nature attend patiemment de vous ressourcer.",
+                'Wabi-sabi': "Choisissez un 'défaut' chez vous aujourd'hui et trouvez-y une qualité cachée. Cette ride ? C'est votre sourire. Cette cicatrice ? C'est votre courage. L'imperfection est votre authenticité.",
+                'Gaman': "La prochaine fois qu'une difficulté surgit, comptez jusqu'à 10 avant de réagir. Respirez. Vous découvrirez une force insoupçonnée dans ce silence choisi.",
+                'Omoiyari': "Aujourd'hui, faites une action invisible pour quelqu'un : tenez une porte, laissez passer, souriez sincèrement. Ces micro-gentillesses créent des ondes positives infinies.",
+                'Kintsugi': "Écrivez sur un échec passé et trouvez-y trois apprentissages précieux. Vos 'cassures' sont en réalité les endroits où la lumière peut entrer. Honorez votre parcours."
+            };
+            return messages[habit] || "Un bel espace de développement vous attend ici !";
+        }
+
+        function getOverallMessage(scores) {
+            const average = Object.values(scores).reduce((a, b) => a + b, 0) / Object.keys(scores).length;
+            
+            if (average >= 75) {
+                return "Vous incarnez magnifiquement la sagesse japonaise ! Votre équilibre entre les différentes pratiques crée une harmonie remarquable dans votre vie. Vous êtes un exemple inspirant de ce que signifie vivre avec intention et conscience. Continuez à rayonner cette belle énergie et à partager votre sagesse avec le monde.";
+            } else if (average >= 50) {
+                return "Vous êtes sur un chemin prometteur de découverte et de croissance ! Certaines pratiques résonnent déjà profondément en vous, tandis que d'autres attendent d'être explorées. Chaque jour est une opportunité de progresser d'1% de plus. Votre ouverture et votre volonté d'apprendre sont vos plus grands atouts.";
+            } else {
+                return "Quelle belle opportunité de transformation s'offre à vous ! Ces pratiques millénaires sont maintenant à votre portée, prêtes à enrichir votre quotidien. Commencez petit, soyez patient avec vous-même, et observez comment ces tiny habits peuvent créer des changements profonds. Le voyage de mille lieues commence par un premier pas, et vous venez de le faire !";
+            }
+        }
+
+        function resetQuiz() {
+            answers = {};
+            currentSection = 0;
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('questionnaire').style.display = 'block';
+            document.getElementById('questionnaire').innerHTML = '';
+            document.getElementById('progressBar').style.width = '0%';
+            initializeQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialiser le quiz au chargement
+        document.addEventListener('DOMContentLoaded', initializeQuiz);
+    </script>
+</body>
+</html>
